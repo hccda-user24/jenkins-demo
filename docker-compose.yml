@@ -1,0 +1,31 @@
+services:
+  jenkins:
+    build:
+      context: ./jenkins    # Yeh ab sahi folder point karega
+      dockerfile: Dockerfile
+    user: root
+    ports:
+      - "50000:50000"
+      - "8080:8080"
+    environment:
+      - JAVA_OPTS=-Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./app:/app
+    restart: unless-stopped
+
+  flask-app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: flask-app
+    ports:
+      - "5000:5000"
+    environment:
+      - APP_MESSAGE=Hello Girl
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:
+
